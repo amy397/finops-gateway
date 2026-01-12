@@ -1,0 +1,42 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: finops-gateway
+  cloud:
+    gateway:
+      routes:
+        # Cost API
+        - id: cost-api
+          uri: ${COST_API_URL:http://localhost:8081}
+          predicates:
+            - Path=/api/costs/**, /api/dashboard/**
+        # Alert Service
+        - id: alert-service
+          uri: ${ALERT_SERVICE_URL:http://localhost:8082}
+          predicates:
+            - Path=/api/alerts/**
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_UNIQUE
+      globalcors:
+        cors-configurations:
+          "[/**]":
+            allowedOrigins: "*"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
